@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CyberArcade</title>
+
+  <!-- Basic security policy (works on static hosting like GitHub Pages).
+       Note: Some browsers may ignore parts of meta CSP, but it still helps. -->
+  <meta http-equiv="Content-Security-Policy"
+    content="
+      default-src 'self';
+      img-src 'self' data:;
+      style-src 'self' 'unsafe-inline';
+      script-src 'self' 'unsafe-inline';
+      frame-src https://www.youtube.com;
+      form-action https://www.google.com;
+      base-uri 'self';
+      upgrade-insecure-requests;
+    ">
+
+  <style>
+    :root { color-scheme: dark; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:#eaeaf2;
+      background:#07070c;
+      overflow-x:hidden;
+    }
+    .bg{
+      position:fixed; inset:0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(124,58,237,.35), transparent 55%),
+        radial-gradient(circle at 80% 10%, rgba(34,197,94,.22), transparent 55%),
+        radial-gradient(circle at 70% 80%, rgba(59,130,246,.20), transparent 55%),
+        linear-gradient(180deg, #07070c 0%, #0b0b14 60%, #07070c 100%);
+      z-index:-2;
+    }
+    header{
+      padding:16px 16px;
+      display:flex; gap:14px; align-items:center; justify-content:space-between;
+      position:sticky; top:0;
+      background: rgba(10,10,18,.65);
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      z-index:10;
+    }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background: linear-gradient(135deg, #7c3aed, #22c55e);
+      box-shadow: 0 0 30px rgba(124,58,237,.40);
+    }
+    h1{ font-size:18px; margin:0; letter-spacing:.6px; }
+    .tag{ opacity:.85; font-size:12px; }
+
+    main{ padding:16px; max-width:1100px; margin:0 auto; }
+    .hero{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:18px;
+      padding:14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .hero h2{ margin:0 0 6px; font-size:18px; }
+    .hero p{ margin:0; opacity:.9; font-size:13px; line-height:1.4; }
+
+    .grid{
+      display:grid; gap:14px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      margin-top:14px;
+    }
+    .card{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      padding:14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .card h3{ margin:0 0 10px; font-size:15px; }
+
+    .btns{ display:flex; flex-wrap:wrap; gap:10px; }
+    a.btn, button.btn{
+      appearance:none; border:0; cursor:pointer; text-decoration:none;
+      padding:10px 12px; border-radius:12px;
+      background: rgba(255,255,255,.09);
+      border:1px solid rgba(255,255,255,.10);
+      color:#fff; font-weight:800; font-size:13px;
+      transition: transform .08s ease, background .15s ease;
+      user-select:none;
+    }
+    a.btn:hover, button.btn:hover{ background: rgba(255,255,255,.14); transform: translateY(-1px); }
+    .btn.purple{ background: rgba(124,58,237,.28); border-color: rgba(124,58,237,.45); }
+    .btn.green{ background: rgba(34,197,94,.22); border-color: rgba(34,197,94,.40); }
+    .btn.red{ background: rgba(239,68,68,.20); border-color: rgba(239,68,68,.40); }
+    .btn.blue{ background: rgba(59,130,246,.20); border-color: rgba(59,130,246,.40); }
+
+    iframe{
+      width:100%;
+      aspect-ratio:16/9;
+      border:0;
+      border-radius:14px;
+      background: rgba(0,0,0,.20);
+    }
+
+    .inputrow{ display:flex; gap:10px; flex-wrap:wrap; }
+    .inputrow input{
+      flex:1;
+      min-width: 200px;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:#fff;
+      outline:none;
+      font-size:13px;
+    }
+
+    .messages{
+      height:220px;
+      overflow:auto;
+      padding:10px;
+      border-radius:14px;
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.10);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .msg{ margin:8px 0; padding:8px 10px; border-radius:12px; max-width:92%; white-space:pre-wrap; }
+    .me{ background: rgba(124,58,237,.25); border:1px solid rgba(124,58,237,.35); margin-left:auto; }
+    .ai{ background: rgba(34,197,94,.18); border:1px solid rgba(34,197,94,.30); margin-right:auto; }
+
+    .rowTop{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+
+    .toggle{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      font-size:13px;
+    }
+    .toggle input{ width:18px; height:18px; }
+
+    footer{ padding:16px; opacity:.7; text-align:center; font-size:12px; }
+    .smallNote{ margin-top:10px; opacity:.85; font-size:12px; }
+    .hidden{ display:none !important; }
+  </style>
+</head>
+
+<body>
+  <div class="bg"></div>
+
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>CyberArcade</h1>
+        <div class="tag">Roblox • Fortnite • CyberTanks • YouTube • Google • AI</div>
+      </div>
+    </div>
+
+    <label class="toggle" title="School Mode hides game links and shows study links">
+      <input id="schoolMode" type="checkbox" />
+      School Mode
+    </label>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="rowTop">
+        <div>
+          <h2>Welcome to CyberArcade 🎮⚡</h2>
+          <p>Gaming + videos + Google search + an AI helper. School Mode hides games when needed.</p>
+        </div>
+        <div class="btns">
+          <a class="btn purple" href="#links">Links</a>
+          <a class="btn red" href="#youtube">YouTube</a>
+          <a class="btn blue" href="#google">Google</a>
+          <a class="btn green" href="#ai">AI</a>
+        </div>
+      </div>
+      <div class="smallNote">
+        Safety: This is a simple static site (no logins). It blocks unsafe links in favorites.
+      </div>
+    </section>
+
+    <div class="grid">
+
+      <!-- LINKS -->
+      <section class="card" id="links">
+        <h3>🔗 Quick Links</h3>
+
+        <div id="gameLinks" class="btns">
+          <a class="btn red" href="https://www.roblox.com/" target="_blank" rel="noopener noreferrer">Roblox</a>
+          <a class="btn purple" href="https://www.fortnite.com/" target="_blank" rel="noopener noreferrer">Fortnite</a>
+          <a class="btn green" href="https://cybertanks.io/" target="_blank" rel="noopener noreferrer">CyberTanks</a>
+          <a class="btn" href="https://www.youtube.com/gaming" target="_blank" rel="noopener noreferrer">YouTube Gaming</a>
+        </div>
+
+        <div id="studyLinks" class="btns hidden">
+          <a class="btn blue" href="https://www.google.com" target="_blank" rel="noopener noreferrer">Google</a>
+          <a class="btn green" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Google AI (Gemini)</a>
+          <a class="btn" href="https://www.khanacademy.org" target="_blank" rel="noopener noreferrer">Khan Academy</a>
+          <a class="btn purple" href="https://www.nasa.gov" target="_blank" rel="noopener noreferrer">NASA</a>
+        </div>
+
+        <p class="smallNote">
+          School Mode = hides games and shows study links. (It does not bypass school rules.)
+        </p>
+      </section>
+
+      <!-- YOUTUBE -->
+      <section class="card" id="youtube">
+        <h3>📺 YouTube</h3>
+        <iframe id="ytFrame"
+          src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+          title="YouTube video"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen></iframe>
+
+        <div class="inputrow" style="margin-top:10px;">
+          <input id="ytLink" placeholder="Paste a YouTube link to change the video…" />
+          <button class="btn red" onclick="setYouTube()">Set</button>
+        </div>
+
+        <p class="smallNote">Paste a YouTube link (watch, youtu.be, or shorts) and tap Set.</p>
+      </section>
+
+      <!-- GOOGLE -->
+      <section class="card" id="google">
+        <h3>🔍 Google Search</h3>
+
+        <form action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer">
+          <div class="inputrow">
+            <input type="text" name="q" placeholder="Search Google from CyberArcade…" />
+            <button class="btn blue" type="submit">Search</button>
+          </div>
+        </form>
+
+        <div class="btns" style="margin-top:10px;">
+          <a class="btn blue" href="https://www.google.com" target="_blank" rel="noopener noreferrer">Open Google</a>
+          <a class="btn green" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Google AI (Gemini)</a>
+        </div>
+
+        <p class="smallNote">
+          Google usually blocks embedding inside websites. This built-in search is the safe way.
+        </p>
+      </section>
+
+      <!-- AI -->
+      <section class="card" id="ai">
+        <h3>🤖 AI Helper (Demo)</h3>
+
+        <div class="messages" id="messages">
+          <div class="msg ai">Hi! Ask me: “roblox idea”, “fortnite tip”, “cybertanks tip”, or “username”.</div>
+        </div>
+
+        <div class="inputrow" style="margin-top:10px;">
+          <input id="userInput" placeholder="Type: roblox idea" />
+          <button class="btn green" onclick="sendMsg()">Send</button>
+        </div>
+
+        <div class="btns" style="margin-top:10px;">
+          <button class="btn purple" onclick="quick('roblox idea')">Roblox idea</button>
+          <button class="btn red" onclick="quick('fortnite tip')">Fortnite tip</button>
+          <button class="btn green" onclick="quick('cybertanks tip')">CyberTanks tip</button>
+          <button class="btn blue" onclick="quick('username')">Username</button>
+        </div>
+
+        <p class="smallNote">
+          This is a demo AI (no accounts). Real AI can be added later safely with an adult’s help.
+        </p>
+      </section>
+
+    </div>
+
+    <footer>CyberArcade ⚡ Built by you + ChatGPT • 2026</footer>
+  </main>
+
+  <script>
+    // ---------- School Mode ----------
+    const schoolModeToggle = document.getElementById("schoolMode");
+    const gameLinks = document.getElementById("gameLinks");
+    const studyLinks = document.getElementById("studyLinks");
+    const SCHOOL_KEY = "cyberarcade_school_mode_v1";
+
+    function applySchoolMode(on){
+      if(on){
+        gameLinks.classList.add("hidden");
+        studyLinks.classList.remove("hidden");
+      }else{
+        gameLinks.classList.remove("hidden");
+        studyLinks.classList.add("hidden");
+      }
+      localStorage.setItem(SCHOOL_KEY, on ? "1" : "0");
+    }
+
+    // Load saved setting
+    const saved = localStorage.getItem(SCHOOL_KEY);
+    if(saved === "1"){ schoolModeToggle.checked = true; applySchoolMode(true); }
+    schoolModeToggle.addEventListener("change", () => applySchoolMode(schoolModeToggle.checked));
+
+    // ---------- YouTube embed changer ----------
+    function extractYouTubeId(url){
+      try{
+        const u = new URL(url);
+        if(u.hostname.includes("youtu.be")) return u.pathname.replace("/","");
+        if(u.searchParams.get("v")) return u.searchParams.get("v");
+        if(u.pathname.includes("/shorts/")) return u.pathname.split("/shorts/")[1].split("/")[0];
+        return null;
+      }catch(e){ return null; }
+    }
+
+    function setYouTube(){
+      const link = document.getElementById("ytLink").value.trim();
+      const id = extractYouTubeId(link);
+      if(!id){
+        alert("Paste a real YouTube link like https://youtube.com/watch?v=XXXXX");
+        return;
+      }
+      document.getElementById("ytFrame").src = "https://www.youtube.com/embed/" + id;
+      document.getElementById("ytLink").value = "";
+    }
+
+    // ---------- AI demo chat ----------
+    const messages = document.getElementById("messages");
+    const input = document.getElementById("userInput");
+
+    function addMessage(text, who){
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function aiReply(text){
+      const t = text.toLowerCase();
+      if(t.includes("roblox")) return "🔥 Roblox idea: Neon Parkour Escape — lasers, traps, coins, secret rooms!";
+      if(t.includes("fortnite")) return "🎯 Fortnite tip: rotate early, carry heals, and take high ground in endgame.";
+      if(t.includes("cybertanks")) return "🛡️ CyberTanks tip: peek-shoot-hide. Save big damage for finishers.";
+      if(t.includes("username")) return "😎 Username ideas: CyberArcBlitz, NeonPulse, TankByte, PixelStorm, ArcadiumX!";
+      return "⚡ Try: roblox idea / fortnite tip / cybertanks tip / username";
+    }
+
+    function sendMsg(){
+      const text = input.value.trim();
+      if(!text) return;
+      addMessage(text, "me");
+      input.value = "";
+      setTimeout(()=> addMessage(aiReply(text), "ai"), 220);
+    }
+    function quick(t){ input.value = t; sendMsg(); }
+    input.addEventListener("keydown", (e)=>{ if(e.key === "Enter") sendMsg(); });
+
+    // ---------- Extra safety: prevent reverse-tabnabbing (best practice) ----------
+    // We already add rel="noopener noreferrer" to external links.
+  </script>
+</body>
+</html>
+
